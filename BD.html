@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>สุขสันต์วันเกิดนะ พรีม 🎂💗</title>
+  <link rel="icon" type="image/ico" href="cake.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;font-family:"Mali","Itim",system-ui;}
+    header.hero{text-align:center;padding:60px 20px;}
+    h1.title{font-family:"Itim";color:#ff66b2;}
+    .typewriter{color:#7c5b66;min-height:28px}
+    .cta{margin-top:20px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+    .btn{cursor:pointer;border:none;padding:14px 20px;border-radius:999px;font-weight:700;font-size:16px;min-height:48px}
+    .btn-primary{background:linear-gradient(135deg,#ff86c2,#ffa6d5);color:#4a2a37;box-shadow:0 8px 0 #ff6fb9;}
+    .btn-ghost{background:#fff;color:#4a2a37;border:2px dashed #ff86c2}
+
+    /* slider */
+    .slider{position:relative;max-width:900px;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 10px 20px rgba(0,0,0,.2)}
+    .slides{position:relative;width:100%;height:min(62vh,600px)}
+    .slide{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;}
+    .slide.active{opacity:1}
+    .slide img{width:100%;height:100%;object-fit:cover;display:block}
+    .nav{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:10px}
+    .nav button{background:rgba(255,255,255,.9);border:2px solid #ffc2e0;border-radius:999px;width:48px;height:48px;font-size:22px;cursor:pointer}
+    .dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
+    .dot{width:12px;height:12px;border-radius:999px;background:#ffd6ea;border:2px solid white;cursor:pointer;opacity:.9}
+    .dot.active{background:#ff7bbd}
+
+    /* heart effect */
+    .heart{position:fixed;font-size:22px;pointer-events:none;animation:pop 1.2s ease-out forwards}
+    @keyframes pop{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}100%{transform:translate(-50%,-200%) scale(1.4);opacity:0}}
+
+    /* surprise text */
+    .loveText{position:fixed;font-size:28px;color:#ff4081;font-weight:bold;pointer-events:none;animation:flyUp 2.5s ease-out forwards}
+    @keyframes flyUp{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(-50%,-200%) scale(1.5);opacity:0}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <h1 class="title">สุขสันต์วันเกิดนะ <span id="herName">พรีม</span> 🎀</h1>
+    <div class="typewriter" id="typewriter"></div>
+    <div class="cta">
+      <button class="btn btn-primary" id="openCardBtn">🎁 เปิดการ์ดอวยพร</button>
+      <button class="btn btn-ghost" id="surpriseBtn">เซอร์ไพรส์ 💌</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2 style="text-align:center;color:#ff5fa2">สไลด์รูปน่ารัก ๆ 📸</h2>
+      <div class="slider" id="slider">
+        <div class="slides" id="slides"></div>
+        <div class="nav">
+          <button id="prev" aria-label="ก่อนหน้า">⟨</button>
+          <button id="next" aria-label="ถัดไป">⟩</button>
+        </div>
+        <div class="dots" id="dots"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="text-align:center;color:#ff5fa2">อธิษฐานนนนนนน! 🎂</h2>
+      <p style="text-align:center">คลิกที่หน้าจอเพื่อปล่อยหัวใจ จิ้มค้างจะเป็นสายฝนหัวใจ 💖</p>
+      <div style="text-align:center">จำนวนคำอธิษฐานที่ส่งไปแล้ว: <strong id="wishCount">0</strong></div>
+    </section>
+  </main>
+
+  <!-- Modal การ์ดอวยพร -->
+  <div class="modal" id="greetModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);place-items:center;">
+    <div style="background:#fff;border:2px solid #ffd6ea;border-radius:16px;max-width:360px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,.2);text-align:center">
+      <h3>การ์ดอวยพรถึง พรีม 🎁</h3>
+      <p>สุขสันต์วันเกิดน้า ขอให้ปีนี้เต็มไปด้วยรอยยิ้มและความสุขมาก ๆ เลยนะ 💖</p>
+      <button class="btn btn-ghost" id="closeCard">ปิดการ์ด</button>
+    </div>
+  </div>
+
+  <script>
+    const SETTINGS = {
+      herName:"พรีม",
+      openingLines:["สุขสันต์วันเกิดนะ คนเก่งของเรา 💖","วันนี้ทั้งวันเป็นของเธอเลยนะ ✨"],
+      autoplayMs:3000
+    };
+    document.getElementById('herName').textContent=SETTINGS.herName;
+
+    // typewriter
+    const tw=document.getElementById('typewriter');
+    let twIdx=0,charIdx=0,deleting=false;
+    function tick(){
+      const phrase=SETTINGS.openingLines[twIdx%SETTINGS.openingLines.length];
+      tw.textContent=deleting?phrase.slice(0,charIdx--):phrase.slice(0,charIdx++);
+      if(!deleting&&charIdx===phrase.length+2){deleting=true;setTimeout(tick,1000);return;}
+      if(deleting&&charIdx<0){deleting=false;twIdx++;charIdx=0;}
+      setTimeout(tick,deleting?40:60);
+    }
+    tick();
+
+    // slider
+    const slidesEl=document.getElementById('slides');
+    const dotsEl=document.getElementById('dots');
+    const prevBtn=document.getElementById('prev');
+    const nextBtn=document.getElementById('next');
+    function slides(){return[...slidesEl.querySelectorAll('.slide')];}
+    let idx=0,timer=null;
+
+    for(let i=1;i<=20;i++){
+      const div=document.createElement('div');
+      div.className='slide'+(i===1?' active':'');
+      const img=document.createElement('img');
+      img.src='photo/'+i+'.jpg';
+      img.alt='รูป '+i;
+      div.appendChild(img);
+      slidesEl.appendChild(div);
+    }
+
+    function go(i){
+      const s=slides();if(s.length===0)return;
+      idx=(i+s.length)%s.length;
+      s.forEach((el,j)=>el.classList.toggle('active',j===idx));
+      renderDots();restartAutoplay();
+    }
+    function next(){go(idx+1)}
+    function prev(){go(idx-1)}
+    function renderDots(){
+      const s=slides();dotsEl.innerHTML='';
+      s.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===idx?' active':'');d.addEventListener('click',()=>go(i));dotsEl.appendChild(d);});
+    }
+    function restartAutoplay(){clearInterval(timer);if(SETTINGS.autoplayMs>0&&slides().length>1){timer=setInterval(next,SETTINGS.autoplayMs);}}
+    prevBtn.addEventListener('click',prev);nextBtn.addEventListener('click',next);
+    renderDots();restartAutoplay();
+
+    // modal
+    const greetModal=document.getElementById('greetModal');
+    const openCardBtn=document.getElementById('openCardBtn');
+    const closeCard=document.getElementById('closeCard');
+    openCardBtn.addEventListener('click',()=>greetModal.style.display='grid');
+    closeCard.addEventListener('click',()=>greetModal.style.display='none');
+    greetModal.addEventListener('click',(e)=>{if(e.target===greetModal)greetModal.style.display='none'});
+
+    // hearts (tap anywhere)
+    let wishes=0;
+    const wishCount=document.getElementById('wishCount');
+    function spawnHeart(x,y){
+      const e=document.createElement('div');
+      e.className='heart';
+      e.textContent='💖';
+      e.style.left=x+'px';
+      e.style.top=y+'px';
+      document.body.appendChild(e);
+      setTimeout(()=>e.remove(),1200);
+      wishes++; if (wishCount) { wishCount.textContent = wishes; }
+    }
+    let pressTimer=null; let shower=false;
+    addEventListener('pointerdown',e=>{
+      pressTimer=setTimeout(()=>{
+        shower=true;
+        const id=setInterval(()=>spawnHeart(e.clientX,e.clientY),80);
+        setTimeout(()=>{clearInterval(id);shower=false;},900);
+      },320);
+    });
+    addEventListener('pointerup',e=>{
+      clearTimeout(pressTimer);
+      if(!shower) spawnHeart(e.clientX,e.clientY);
+    });
+    addEventListener('pointercancel',()=>{ clearTimeout(pressTimer); shower=false; });
+
+    // surprise button continuous effect
+    const surpriseBtn=document.getElementById('surpriseBtn');
+    function spawnLove(){
+      const x=Math.random()*window.innerWidth;
+      const y=Math.random()*window.innerHeight;
+      const txt=document.createElement('div');
+      txt.className='loveText';
+      txt.style.left=x+'px';
+      txt.style.top=y+'px';
+      txt.textContent='Love U 💖';
+      document.body.appendChild(txt);
+      setTimeout(()=>txt.remove(),2500);
+    }
+    let loveInterval=null;
+    surpriseBtn.addEventListener('click',()=>{
+      if(loveInterval){clearInterval(loveInterval);loveInterval=null;return;}
+      loveInterval=setInterval(()=>{
+        for(let i=0;i<5;i++) spawnLove();
+      },200);
+    });
+  </script>
+</body>
+</html>
